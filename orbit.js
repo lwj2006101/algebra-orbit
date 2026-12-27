@@ -23,7 +23,7 @@ function header(key){
  <div class="wrap headerin">
  <a class="brand" href="#home"><img src="./planet.svg" width="45" height="44" alt="">线代星球</a>
  <nav aria-label="主导航">${views.map(([url,name,i])=>`<a href="#${url}" ${url===key?'aria-current="page"':''}>${icon(i,19)}${name}${url==='mistakes'&&wrong?'<sup>'+wrong+'</sup>':''}</a>`).join('')}</nav>
- <div class="tools">${button('formulas','公式速查','BookOpen','tool')}
+ <div class="tools">${button('formulas','公式速查','BookOpen','tool')}${window.orbitFX?.toolbar()||''}
  <button class="avatar" data-do="profile" aria-label="我的进度与备份" title="我的进度与备份">${art(5)}</button></div></div>`
 }
 function planetsHTML(){
@@ -128,6 +128,8 @@ function recordChoice(id,a,s){
  if(ok)r.right++;else{r.missed++;r.lastWrong=a}
  state.records[id]=r
  portable6.logAttempt(id,a,s)
+ const combo=runCount()
+ window.orbitFX?.play(!ok?'retry':combo>0&&combo%3===0?'combo':'correct')
  if(ok)requestAnimationFrame(()=>celebrate(first,runCount()))
 }
 function celebrate(first,run){
@@ -159,5 +161,11 @@ document.addEventListener('click',e=>{
   case 'quickNext':fastDrill();break
  }
 })
-window.addEventListener('hashchange',()=>render())
-render()
+function enterRoute(){
+ const listen=location.hash==='#sound'
+ if(listen)history.replaceState(null,'','#home')
+ render()
+ if(listen)window.orbitFX?.settings()
+}
+window.addEventListener('hashchange',enterRoute)
+enterRoute()

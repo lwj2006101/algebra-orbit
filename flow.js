@@ -194,7 +194,10 @@ function updateQuiz(){
  const target=inline?$('#inlinequiz'):$('#quickquiz')||$('#batch')
  target.innerHTML=question(s,inline)
  header(inline?'home':'train')
- if($('.finish .prize')&&s.answers.every((a,i)=>allQ[s.ids[i]].correct===a))celebrate(false,runCount())
+ if($('.finish .prize')&&s.answers.every((a,i)=>allQ[s.ids[i]].correct===a)){
+  window.orbitFX?.play('win')
+  celebrate(false,runCount())
+ }
 }
 function answer(a){
  let inline=!!$('#inlinequiz'),s=getSession()

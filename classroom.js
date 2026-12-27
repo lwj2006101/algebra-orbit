@@ -47,7 +47,10 @@ function stopPlayback(){
 }
 function setDiagramStep(next,manual=false){
  if(!$('#picture')||next<0||next>2)return
- if(manual)stopPlayback()
+ if(manual){
+  stopPlayback()
+  if(next!==step7)window.orbitFX?.play('step')
+ }
  step7=next
  const l=lessons[activeLesson]
  const panel=$('#picture'),out=$('#voiceover')

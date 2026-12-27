@@ -151,6 +151,7 @@ function mission(){
  const node=$('#mission')
  if(!node||node.dataset.done===String(ok))return
  const animate=node.dataset.done==='false'&&ok
+ if(animate)window.orbitFX?.play('mission')
  node.dataset.done=String(ok)
  node.innerHTML=ok?'<b>'+icon('CircleCheck',18)+'挑战成功！</b>'+(labID===5?link('train','去练习'):link('labs/'+(labID+1),'下一个实验')):'<span>'+icon('Target',18)+'<b>小挑战</b> '+label+'</span>'+button('missionHint','提示','Lightbulb','text')
  if(animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)node.animate([{transform:'scale(.975)'},{transform:'scale(1)'}],{duration:250})
