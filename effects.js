@@ -33,7 +33,7 @@ window.orbitFX = (() => {
   const soundIcon = () => `<span class="fxSymbol">${speaker()}${!pref.muted&&pref.focus?'<i></i>':''}</span>`
   const actionLabel = () => pref.muted?'开启音效':'静音'
   function toolbar(){
-    return `<div class="soundGroup"><button type="button" data-fx="toggle" class="soundQuick" aria-keyshortcuts="M" aria-label="${actionLabel()}" title="${actionLabel()} (M)">${soundIcon()}</button><button type="button" data-fx="settings" title="音效设置与试听" class="soundSettings" aria-label="音效设置与试听" aria-haspopup="dialog">${icon('ChevronDown',15)}</button></div>`
+    return `<div class="soundGroup"><button type="button" data-fx="toggle" class="soundQuick" aria-keyshortcuts="M" aria-label="${actionLabel()}" title="${actionLabel()} (M)">${soundIcon()}</button><button type="button" data-fx="settings" title="声音与特效设置" class="soundSettings" aria-label="声音与特效设置" aria-haspopup="dialog">${icon('ChevronDown',15)}</button></div>`
   }
   function message(msg){
     const el=document.getElementById('soundStatus')
@@ -81,7 +81,7 @@ window.orbitFX = (() => {
       for(const src of group.nodes)src.stop(t+.022)
     }catch{}
   }
-  function renderCue(name){
+  function renderCue(name,onset){
     if(!ctx||ctx.state!=='running'||pref.muted||document.hidden)return
     try{
       silence()
@@ -109,9 +109,10 @@ window.orbitFX = (() => {
         }
         src.start(begin)
       }
+      if(onset)onset(performance.now()+1000*(.003+Math.min(.06,ctx.outputLatency||ctx.baseLatency||0)))
     } catch {silence();unavailable()}
   }
-  function play(name,preview=false){
+  function play(name,preview=false,onset=null){
     if(!cues[name]||pref.muted||document.hidden)return
     const now=performance.now(),important=rewards.has(name)
     if(!preview){
@@ -125,12 +126,13 @@ window.orbitFX = (() => {
     if(important||preview)holdUntil=now+(name==='win'?660:name==='combo'?360:247)
     const call=++request,started=wake()
     if(!ctx)return
-    if(ctx.state==='running')renderCue(name)
+    if(ctx.state==='running')renderCue(name,onset)
     else if(started)started.then(()=>{
       if(call!==request||performance.now()-now>410)return
-      if(ctx.state==='running')renderCue(name)
+      if(ctx.state==='running')renderCue(name,onset)
       else unavailable()
     })
+    return true
   }
 
   function sync(){
@@ -155,8 +157,8 @@ window.orbitFX = (() => {
     for(const b of shell.querySelectorAll('[data-mode]')){
       b.setAttribute('aria-pressed',String(pref.focus===(b.dataset.mode==='focus')))
     }
-    for(const b of shell.querySelectorAll('[data-hear]'))b.disabled=pref.muted
-    if(pref.muted)message('开启音效后可以试听。')
+
+    if(pref.muted)message('已静音，仍可以预览动画。')
     else message('设置在此浏览器中自动保存。')
   }
   function persist(){
@@ -178,7 +180,7 @@ window.orbitFX = (() => {
     if(!document.getElementById('pop').open)notify(pref.muted?'音效已静音':'音效已开启 · '+pref.volume+'%')
   }
   function settings(){
-    show('音效设置',`<div class="soundSheet">
+    show('声音与特效',`<div class="soundSheet">
       <div class="soundHead"><span class="sheetSpeaker"></span>
         <div><b>学习音效</b><p class="fxSubtitle"></p></div>
         <button type="button" data-fx="master" class="fxSwitch" role="switch" aria-label="学习音效" aria-checked="false"></button>
@@ -186,8 +188,9 @@ window.orbitFX = (() => {
       <label class="fxVolume" for="fxVolume"><span>音量</span><output for="fxVolume"></output></label>
       <input type="range" min="0" max="100" step="1" id="fxVolume">
       <h3>播放模式</h3>
-      <div class="fxModes"><button data-mode="all">${icon('Orbit',18)}日常</button><button data-mode="focus">${icon('BookOpen',18)}专注</button></div>
-      <h3>试听反馈</h3>
+      <div class="fxModes"><button data-mode="all">${icon('Orbit',18)}完整</button><button data-mode="focus">${icon('BookOpen',18)}专注</button></div>
+      ${Nova.settings()}
+      <h3>预览答题反馈</h3>
       <div class="fxHear">${[['correct','答对','CircleCheck'],['retry','答错','RotateCcw'],['combo','连对','Flame'],['win','通关','Trophy']].map(([k,t,i])=>`<button data-hear="${k}">${icon(i,22)}${t}</button>`).join('')}</div>
       <div class="fxBottom"><span id="soundStatus" role="status"></span><span><kbd>M</kbd> 静音</span></div>
     </div>`)
@@ -226,7 +229,7 @@ window.orbitFX = (() => {
         if(!pref.focus)play('touch',true)
       }
     }else if(b.dataset.hear){
-      play(b.dataset.hear,true)
+      Nova.play(b.dataset.hear,{combo:b.dataset.hear==='combo'?3:0,first:true},true)
       if(!pref.muted&&ctx)message('正在试听：'+b.textContent.trim())
     }
   })
@@ -234,7 +237,7 @@ window.orbitFX = (() => {
   // achievement, or lab win takes priority over the generic button sound.
   const ui={
     chapter:'open',fast:'action',start:'action',tab:'touch',op3:'step',
-    flip:'flip',card:'flip',cards:'flip',visualPlay:'touch',rotateDaily:'flip',
+    flip:'flip',card:'flip',cards:'flip',visualPlay:'touch',swapWarm:'flip',pace:'touch',stage:'open',rushExample:'flip',rushAgain:'step',rushNext:'step',jumpRush:'step',
     quickNext:'step',redo3:'step',return3:'step',next:'step',restart:'step',
     step:'step',swap:'step',switchrows:'step',columns:'step',cell:'touch',
     preset:'touch',focusValue:'touch',sign:'touch',resetLab:'touch',shortcut:'open',

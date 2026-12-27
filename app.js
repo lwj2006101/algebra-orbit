@@ -8,7 +8,7 @@ const rich=s=>s.replace(/\$([^$]+)\$/g,(_,x)=>'<span class="math">'+math(x)+'</s
 const art=k=>'<span class="sprite s'+k+'" aria-hidden="true"></span>'
 const num='一二三四五', letters='ABCD'
 const section=(str,i)=>'<h2 class="title">'+icon(i,24)+str+'</h2>'
-const views=[['home','学习地图','Map'],['labs','互动实验','FlaskConical'],['train','刷题闯关','NotebookPen'],['report','考情分析','ChartColumn'],['mistakes','错题本','BookX']]
+const views=[['home','考前冲刺','Rocket'],['labs','互动实验','FlaskConical'],['train','刷题闯关','NotebookPen'],['report','考情分析','ChartColumn'],['mistakes','错题本','BookX']]
 const chapter=i=>lessons.filter(l=>l.c===i)
 const progress=n=>'<div class="track"><span style="width:'+n+'%"></span></div>'
 const storeKey=location.protocol==='file:'?'orbit-study-v7':'algebra-orbit:web:1'
@@ -20,7 +20,6 @@ const attempts=()=>Object.values(state.records)
 const mistakes=(active=true)=>allQ.filter(q=>{const r=state.records[q.id];return r&&r.missed&&r.ok!==active})
 const accuracy=()=>attempts().length?Math.round(attempts().reduce((n,r)=>n+r.right,0)/attempts().reduce((n,r)=>n+r.total,0)*100)+'%':'—'
 const day=(offset=0)=>{const d=new Date();d.setDate(d.getDate()-offset);return [d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')}
-function streak(){let i=state.days.includes(day())?0:1,n=0;while(state.days.includes(day(i++)))n++;return n}
 function save(learn=false){
  if(learn&&!state.days.includes(day()))state.days.push(day())
  try{
@@ -50,7 +49,7 @@ const hot=[
 ]
 const freq=i=>papers.filter(p=>p[i+1]!=='—').length
 function stats(){
- return '<div class="sectionhead">'+section('学习进度','ChartPie')+'<span class="streak">'+icon('Flame',17)+'连续 '+streak()+' 天</span></div><div class="stats"><div class="ring" style="--n:'+state.done.length*5+'%"><div><strong>'+state.done.length*5+'<small>%</small></strong><span>总进度</span></div></div><div class="numbers">'+[['BookOpenCheck','已学考点',state.done.length,'20'],['NotebookPen','已练题目',attempts().length,'55'],['Target','答题正确率',accuracy()]].map(([ic,t,n,m])=>'<div>'+icon(ic,17)+t+'<b>'+n+(m?'<em> / '+m+'</em>':'')+'</b></div>').join('')+'</div></div>'
+ return '<div class="sectionhead">'+section('学习进度','ChartPie')+'<span class="streak">'+icon('Flame',17)+'连对 '+runCount()+' 题</span></div><div class="stats"><div class="ring" style="--n:'+state.done.length*5+'%"><div><strong>'+state.done.length*5+'<small>%</small></strong><span>总进度</span></div></div><div class="numbers">'+[['BookOpenCheck','已学考点',state.done.length,'20'],['NotebookPen','已练题目',attempts().length,'55'],['Target','答题正确率',accuracy()]].map(([ic,t,n,m])=>'<div>'+icon(ic,17)+t+'<b>'+n+(m?'<em> / '+m+'</em>':'')+'</b></div>').join('')+'</div></div>'
 }
 function heatmap(full=false){
  return hot.map(([name,id,desc],i)=>'<a class="heat h'+i+'" href="#lesson/'+id+'"><div class="heatrow"><span>'+(i+1)+'</span>'+name+'<b>'+freq(i)+' <em>/ 10 套</em></b></div>'+progress(freq(i)*10)+(full?'<p>'+desc+'</p>':'')+'</a>').join('')
@@ -611,7 +610,7 @@ function report(){return reportIntro4()+
  '<div class="prose"><h3>样本怎么选？</h3><p>依据压缩包《线性代数期末考题及答案》里的 26 个文件。按文件内容去掉 8 个重复副本，余 18 个文件。3 份答案或评分标准与同场试卷合并；另排除 5 份：未标学期的两份 32 学时材料、单独答案、附加参考题、2013–14 年材料（文件名标“模拟考试”，正文写“期末试卷”，身份存疑）。最后保留 10 场。2006–07 上下学期分开计；2019–20 以卷面学期及考试日期为准，而非文件名。</p><p>每个专题每卷至多记一次，只计明确设问。例如 2019–20 三（1）只要求秩和线性表示，不计入“最大无关组”。旧卷、不同学时及重复题型并非独立样本。最近一份卷面日期为 2020 年 6 月 2 日。复习顺序另参考 2020–2021–2 第 16 次课总复习第 2–11 页及典型例题；任课老师的新要求优先。</p><h3>别跳过判断理由</h3><p>2017–18 的前两题是填空和选择，2019–20 的第一大题改为 6 道判断并给理由，共 24 分。看到“任意”“一定”，先试零向量、零矩阵、重复列等反例；正确的命题则写出定义或等式。</p></div></section>'
 }
 function train(){
- return subhead('刷题闯关','选一组练习，答错的题会自动记入错题本。重练答对就能移到「已攻克」。',link('paths','逐题导航','Route','btn'))+
+ return '<div class="goRush">'+icon('Rocket',20)+'<b>零基础？从短例题开始，按顺序过关。</b>'+link('rush','继续冲刺',null,'soft')+'</div>'+subhead('刷题闯关','选一组练习，答错的题会自动记入错题本。重练答对就能移到「已攻克」。',link('paths','逐题导航','Route','btn'))+
  (state.session&&state.session.pos<state.session.ids.length?'<div class="resume paper"><span>上次练到：'+state.session.name+' · 第 '+(state.session.pos+1)+' 题</span>'+link('quiz','继续作答','Play','soft')+'</div>':'')+
  '<div class="split modes"><section class="paper pad"><div class="modeart">'+planet(0)+'</div><h2>随机热身</h2><p>从 5 章基础题中各抽 2 题。遇到不会的，可以回看对应考点。</p>'+button('start','开始 10 题','Play','btn','mix')+'</section><section class="paper pad"><div class="modeart">'+planet(5)+'</div><h2>2020 年 A 卷拆解</h2><p>48 学时卷的 15 小题，改为判断和选择。大题请先在纸上写步骤，再核对完整解法。</p>'+'<div class="actions">'+button('start','开始真题训练','NotebookPen','btn','paper')+button('pick','按题号选练','ListOrdered','text')+'</div>'+'</section></div>'+
  '<div class="sectionhead blocktitle">'+section('按章练习','Layers')+'</div><div class="chapterlist practice">'+chapters.map((c,i)=>{

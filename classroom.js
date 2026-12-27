@@ -8,7 +8,7 @@ function lessonPage(id){
  const progressNote=completed(l.c)+' / '+ch.length+' 考点'
  const sources=`<div class="source"><b>对应学习资料</b><p>${c[2]} · ${c[0]}<br>总复习第 ${c[3]} 页<br>练习册答案第 ${c[4]} 页</p>${paper.filter(q=>q.l===id).map(q=>`<div class="under">${button('start','练 2020 年卷 · '+q.num,'NotebookPen','text','exam'+q.id)}</div>`).join('')}</div>`
  return `<div class="classroom tone${l.c}">
- <div class="crumb">${link('home','学习地图')}${icon('ChevronRight',15)}${button('chapter','第'+num[l.c]+'章 · '+c[0],null,'text',l.c)}${icon('ChevronRight',15)}考点 ${n} / ${ch.length}</div>
+ <div class="crumb">${link('library','完整课程')}${icon('ChevronRight',15)}${button('chapter','第'+num[l.c]+'章 · '+c[0],null,'text',l.c)}${icon('ChevronRight',15)}考点 ${n} / ${ch.length}</div>
  <div class="learnpage"><aside class="paper lessonmenu">
  <div class="lessonPlanet">${planet(l.c)}<div><small>第${num[l.c]}章</small><h3>${c[0]}</h3></div></div>
  <div class="sectionhead"><b>本章路线</b><small id="planetCount">${progressNote}</small></div>

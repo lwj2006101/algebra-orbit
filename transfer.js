@@ -225,7 +225,7 @@ const portable6=(()=>{
   const encoded=asText(proposal.combined)
   try{localStorage.setItem(storeKey,encoded)}catch{throw new Error('浏览器存储空间不足或禁止保存。本次未合并，原记录保留。')}
   lastWrite6=encoded
-  state=proposal.combined;dailyId=-1;pickedAnswer=null;localQuiz=null;drill=null;filter=-1;wrongView=0
+  state=proposal.combined;localQuiz=null;drill=null;filter=-1;wrongView=0
   $('#pop').close()
   // Refresh the visible view rather than visiting an unrelated lesson.
   render()

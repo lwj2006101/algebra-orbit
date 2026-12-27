@@ -32,7 +32,7 @@ function walkthrough(mode=0){
    ['R₂ ← 2R₂',[1,2],[4,18],10,'一行乘 2，行列式也乘 2','只把第二行本身乘 2。第二行两格从 2、9 变成 4、18。第一行不变。']
  ][mode]
  const mat=(a,b)=>'<div class="miniDet"><div>'+a.map(v=>'<i>'+v+'</i>').join('')+'</div><div>'+b.map(v=>'<i>'+v+'</i>').join('')+'</div></div>'
- return '<article class="walk"><div class="sectionhead">'+link('home','学习地图','Map')+link('paths','逐题导航','Route')+'</div>'+
+ return '<article class="walk"><div class="sectionhead">'+link('home','考前冲刺','Map')+link('paths','逐题导航','Route')+'</div>'+
  '<div class="pagehead"><div><h1>先把左下角变成 0</h1><p>横着一排就是一行。R₁ 指第一行，R₂ 指第二行，符号 ← 表示用右边的计算结果替换左边。</p></div></div>'+
  '<section class="paper pad"><div class="sectionhead"><h2>同一张数表，三种操作</h2><span class="small">第 1 步 / 3</span></div><p class="walknote">竖线表示算行列式：左上 × 右下 − 右上 × 左下。</p><div class="tabs walktab">'+options.map((t,i)=>button('op3',t,null,i===mode?'active':'',i)).join('')+'</div>'+
  '<div class="example3" aria-live="polite"><div class="matrix3"><div><span>原来的数表</span>'+mat([1,2],[2,9])+'<p>1 × 9 − 2 × 2 = <b>5</b></p></div><strong>'+op+'</strong><div><span>操作后</span>'+mat(first,second)+'<p>'+first[0]+' × '+second[1]+' − '+first[1]+' × '+second[0]+' = <b>'+det+'</b></p></div></div>'+
@@ -45,7 +45,7 @@ function singleQuestion(id){
  save()
  let desc=id===2?'第 2 步 · 用不同的数字试一遍。先辨认行变换的类型。':id===46?'第 3 步 · 先试着把各列加到第一列，再用刚学的行变换制造零。':
  q.num?'按 2019–20 学年第二学期 A 卷题意改编，建议先在纸上写步骤。':'一次专练一个考点，不会覆盖正在进行的整组训练。'
- return '<div class="quizpage"><div class="crumb">'+link('home','学习地图','Map')+icon('ChevronRight',16)+link('train','刷题训练')+'</div>'+
+ return '<div class="quizpage"><div class="crumb">'+link('home','考前冲刺','Map')+icon('ChevronRight',16)+link('train','刷题训练')+'</div>'+
  subhead(label3(q),desc,id===2||id===46?link('walk','回看行变换','Footprints','soft'):'')+
  '<div id="quickquiz">'+question(drill)+'</div>'+
  (state.session&&state.session.pos<state.session.ids.length?'<div class="under">'+link('quiz','返回之前的整组训练','ListChecks')+'</div>':'')+'</div>'
@@ -89,7 +89,7 @@ function evidence3(q){
 }
 function quickFinish(s){
  const q=allQ[s.ids[0]],ok=s.answers[0]===q.correct
- return '<section class="paper pad"><h2>'+(ok?'本题已答对':'回顾刚才的选择')+'</h2><p class="question">'+rich(q.stem)+'</p>'+support3(q,s.answers[0],'quick')+'<p class="answer3">'+rich(q.why)+'</p>'+evidence3(q)+'<div class="under">'+button('restart','再试一次','RotateCcw','soft')+link('home','回学习地图','Map')+'</div></section>'
+ return '<section class="paper pad"><h2>'+(ok?'本题已答对':'回顾刚才的选择')+'</h2><p class="question">'+rich(q.stem)+'</p>'+support3(q,s.answers[0],'quick')+'<p class="answer3">'+rich(q.why)+'</p>'+evidence3(q)+'<div class="under">'+button('restart','再试一次','RotateCcw','soft')+link('home','回冲刺路线','Map')+'</div></section>'
 }
 function repeat3(id,mode){
  const q=allQ[id]
@@ -168,14 +168,14 @@ function question(s,inline=false){
  const done=hits===n
  return '<section class="paper pad finish"><div class="prize">'+planet(done?5:0)+'</div><h2>'+(done?(inline?'考点已完成！':'全部答对！'):'本轮练习完成')+'</h2><p>答对 <strong>'+hits+'</strong> / '+n+' 题</p>'+
  (inline?(done?'<p>已记录到学习进度，随时可以回来巩固。</p>':'<p>两题都答对即可点亮这个考点。先回顾解法，再试一次吧。</p>'):'<p>本轮正确率 '+Math.round(hits*100/n)+'%'+(s.name.includes('A 卷')?' · 选择结果仅用于自测，不折算成卷面分。':'')+'</p>')+
- '<div class="actions">'+(inline?button('restart','重新练习','RotateCcw','soft')+(done?(s.lesson===19?link('home','回学习地图','Map','btn'):link('lesson/'+(s.lesson+1),'下一考点','BookOpen','btn')):button('tab','回看讲解','BookOpen','btn',0)):
+ '<div class="actions">'+(inline?button('restart','重新练习','RotateCcw','soft')+(done?(s.lesson===19?link('home','回冲刺路线','Map','btn'):link('lesson/'+(s.lesson+1),'下一考点','BookOpen','btn')):button('tab','回看讲解','BookOpen','btn',0)):
  link('train','选择其他练习','NotebookPen','soft')+button('restart','再来一轮','RotateCcw') )+'</div></section><h2 class="blocktitle">本轮回顾</h2>'+s.ids.map((id,k)=>{
  const q=allQ[id],a=s.answers[k],ok=q.correct===a
  return '<details class="paper review"><summary>'+icon(ok?'CircleCheck':'CircleX',19)+'第 '+(k+1)+' 题　'+lessons[q.l].title+'　'+(ok?'答对':'答错')+'</summary><p>'+rich(q.stem)+'</p><p>你的答案：'+rich(q.opts[a])+'　正确答案：'+rich(q.opts[q.correct])+'</p><p>'+rich(q.why)+'</p>'+(ok?target3(q):support3(q,a,'quick'))+([53,54].includes(q.id)?examButton(q.id+1):'')+'</details>'
  }).join('')
  }
  const q=allQ[s.ids[i]],answer=s.answers[i],answered=answer!==undefined,ok=answer===q.correct
- return '<section class="paper quiz pad"><div class="sectionhead"><span class="small">'+(q.num?'原卷第'+q.num+' 题 · '+q.points+' 分':lessons[q.l].title)+'</span><b>'+(i+1)+' / '+n+'</b></div>'+progress(100*(i+(answered?1:0))/n)+
+ return '<section class="paper quiz pad"><div class="sectionhead"><span class="small">'+(q.num?'原卷第'+q.num+' 题 · '+q.points+' 分':lessons[q.l].title)+'</span><div class="quizMeter">'+comboMeter()+'<b>'+(i+1)+' / '+n+'</b></div></div>'+progress(100*(i+(answered?1:0))/n)+
  '<p class="small rubric">默认在实数域，矩阵尺寸相容。</p><div class="question">'+rich(q.stem)+'</div><div class="options">'+q.opts.map((o,j)=>{
   const cls=answered?j===q.correct?'correct':j===answer?'incorrect':'':''
   return '<button class="option '+cls+'" data-do="answer" data-val="'+j+'" '+(answered?'disabled':'')+'><b>'+letters[j]+'</b><span>'+rich(o)+'</span>'+(cls?icon(cls==='correct'?'CircleCheck':'CircleX',20):'')+'</button>'
@@ -194,10 +194,7 @@ function updateQuiz(){
  const target=inline?$('#inlinequiz'):$('#quickquiz')||$('#batch')
  target.innerHTML=question(s,inline)
  header(inline?'home':'train')
- if($('.finish .prize')&&s.answers.every((a,i)=>allQ[s.ids[i]].correct===a)){
-  window.orbitFX?.play('win')
-  celebrate(false,runCount())
- }
+
 }
 function answer(a){
  let inline=!!$('#inlinequiz'),s=getSession()
@@ -214,7 +211,7 @@ function answer(a){
  save(true)
  updateQuiz()
  let f=$('.feedback')
- if(f){move3(f,false);if(f.getBoundingClientRect().bottom>innerHeight-70)f.scrollIntoView({block:'center',behavior:'smooth'})}
+ if(f){move3(f,false);if(f.getBoundingClientRect().bottom>innerHeight-70)f.scrollIntoView({block:'center',behavior:motionOK()?'smooth':'instant'})}
 }
 function show(title,body){
  const p=$('#pop')
@@ -242,12 +239,17 @@ function extras(){
  ].map(([t,b])=>'<h3>'+t+'</h3><p>'+rich(b.replace('x_{旧}','x_{\\rm old}').replace('x_{新}','x_{\\rm new}'))+'</p>').join('')+'</div>')
 }
 function render(keep=false){
+ Nova.stop()
  stopPlayback()
  const [page,raw]=location.hash.slice(1).split('/'),x=Number(raw)||0
  const isValid=Number.isInteger(x)&&x>=0
  if($('#pop').open)$('#pop').close()
  let key=page,content
- if(page==='lesson'){
+ if(page==='rush'){key='home';content=sprint.rushPage(isValid?x:0)}
+ else if(page==='recap'){key='home';content=sprint.recap()}
+ else if(page==='library'){key='home';content=sprint.library()}
+ else if(page==='recall'){key='home';content=sprint.recall()}
+ else if(page==='lesson'){
   key='home';activeLesson=isValid&&x<lessons.length?x:0
   if(!keep)tab=Number(location.hash.split('/')[2])||0
   if(![0,1,2].includes(tab))tab=0
@@ -274,7 +276,7 @@ function render(keep=false){
  header(key)
  $('#main').innerHTML=content
  if($('#chart'))updateLab()
- document.title='线代星球 · '+(page==='lesson'?lessons[activeLesson].title:views.find(v=>v[0]===key)[1])
+ document.title='线代星球 · '+(page==='lesson'?lessons[activeLesson].title:page==='library'?'完整课程':page==='recall'?'考前速记':views.find(v=>v[0]===key)[1])
  const backHint=$('.hintback'),mark=location.hash.split('/')[2]
  if(backHint&&/^step[123]$/.test(mark)){
    const row=document.querySelectorAll('.steps>div')[+mark.slice(4)-1]
@@ -313,7 +315,7 @@ document.addEventListener('click',e=>{
  }
  case 'profile':profile();break
  case 'askReset':show('清空本网站在此浏览器的学习记录？','<p>只清空本网站的本地进度，不删除已导出的备份或其他版本的记录。若未导出，清空后无法撤销。</p><div class="under">'+button('close','取消',null,'soft')+button('reset','确认清空',null,'btn')+'</div>');break
- case 'reset':state={done:[],records:{},days:[],last:0,sort:0,session:null};save();localQuiz=null;drill=null;filter=-1;wrongView=0;dailyId=-1;pickedAnswer=null;$('#pop').close();go('home');notify('已清空本站在本浏览器的学习记录');break
+ case 'reset':state={done:[],records:{},days:[],last:0,sort:0,session:null};save();localQuiz=null;drill=null;filter=-1;wrongView=0;$('#pop').close();go('home');notify('已清空本站在本浏览器的学习记录');break
  case 'preset':lv=v.split(',').map(Number);updateLab();break
  case 'resetLab':lv=[...labs[labID][3]];updateLab();break
  case 'swap':lv=[...lv.slice(2),...lv.slice(0,2)];updateLab();break
